@@ -2045,6 +2045,21 @@ mod tests {
     }
 
     #[test]
+    fn activating_an_editor_the_group_does_not_have_changes_nothing() {
+        // editorGroupModel.ts `setEditorActive` returns when `findEditor` finds no editor (rscode#867).
+        let mut group = EditorGroup::default();
+        group.activate(0);
+        assert_eq!(group.active_index(), None);
+
+        let mut document = TextDocument::untitled(Path::new("/w/a.txt"), "a", None, &Languages::new(&[]), &crate::default_settings().lock().unwrap());
+        document.scheme = "file".into();
+        group.open(document, false);
+        let recent = group.recent.clone();
+        group.activate(1);
+        assert_eq!((group.active_index(), &group.recent), (Some(0), &recent));
+    }
+
+    #[test]
     fn long_lines_stop_rendering_after_the_limit() {
         // viewLineRenderer.test.ts 'overflow': "Hello " then "Show more (6 chars)".
         assert_eq!(line_overflow("Hello world!", Some(6)), Some((6, 6, "Show more (6 chars)".to_string())));
